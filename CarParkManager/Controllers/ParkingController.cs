@@ -3,93 +3,94 @@ using CarParkManager.Models;
 using CarParkManager.DTOs;
 using CarParkManager.Services;
 
-namespace CarParkManager.Controllers;
-
-[ApiController]
-[Route("[controller]")]
-public class ParkingController : ControllerBase
+namespace CarParkManager.Controllers
 {
-    private readonly IParkingService _parkingService;
-    private readonly ILogger<ParkingController> _logger;
-
-    public ParkingController(IParkingService parkingService, ILogger<ParkingController> logger)
+    [ApiController]
+    [Route("[controller]")]
+    public class ParkingController : ControllerBase
     {
-        _parkingService = parkingService;
-        _logger = logger;
-    }
+        private readonly IParkingService _parkingService;
+        private readonly ILogger<ParkingController> _logger;
 
-    [HttpPost]
-    public async Task<ActionResult<ParkVehicleResponse>> ParkVehicle([FromBody] ParkVehicleRequest request)
-    {
-        try
+        public ParkingController(IParkingService parkingService, ILogger<ParkingController> logger)
         {
-            if (string.IsNullOrWhiteSpace(request.VehicleReg))
+            _parkingService = parkingService;
+            _logger = logger;
+        }
+
+        [HttpPost]
+        public async Task<ActionResult<ParkVehicleResponse>> ParkVehicle([FromBody] ParkVehicleRequest request)
+        {
+            try
             {
-                return BadRequest("Vehicle registration is required."); 
-            }
+                if (string.IsNullOrWhiteSpace(request.VehicleReg))
+                {
+                    return BadRequest("Vehicle registration is required");
+                }
 
-            if (string.IsNullOrWhiteSpace(request.VehicleType))
+                if (string.IsNullOrWhiteSpace(request.VehicleType))
+                {
+                    return BadRequest("Vehicle type is required");
+                }
+
+                var result = await _parkingService.ParkVehicleAsync(request);
+                return Ok(result);
+            }
+            catch (ArgumentException ex)
             {
-                return BadRequest("Vehicle type is required");
+                _logger.LogWarning(ex, "Invalid request for parking vehicle");
+                return BadRequest(ex.Message);
             }
-
-            var result = await _parkingService.ParkVehicleAsync(request);
-            return Ok(result);
-        }
-        catch (ArgumentException ex)
-        {
-            _logger.LogWarning(ex, "Invalid request for parking vehicle");
-            return BadRequest(ex.Message);
-        }
-        catch (InvalidOperationException ex)
-        {
-            _logger.LogWarning(ex, "Cannot park vehicle");
-            return Conflict(ex.Message);
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error parking vehicle");
-            return StatusCode(500, "Internal server error");
-        }
-    }
-
-    [HttpGet]
-    public async Task<ActionResult<ParkingStatusResponse>> GetParkingStatus()
-    {
-        try
-        {
-            var result = await _parkingService.GetParkingStatusAsync();
-            return Ok(result);
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error getting parking status");
-            return StatusCode(500, "Internal server error");
-        }
-    }
-
-    [HttpPost("exit")]
-    public async Task<ActionResult<ExitVehicleResponse>> ExitVehicle([FromBody] ExitVehicleRequest request)
-    {
-        try
-        {
-            if (string.IsNullOrWhiteSpace(request.VehicleReg))
+            catch (InvalidOperationException ex)
             {
-                return BadRequest("Vehicle registration is required");
+                _logger.LogWarning(ex, "Cannot park vehicle");
+                return Conflict(ex.Message);
             }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error parking vehicle");
+                return StatusCode(500, "Internal server error");
+            }
+        }
 
-            var result = await _parkingService.ExitVehicleAsync(request);
-            return Ok(result);
-        }
-        catch (InvalidOperationException ex)
+        [HttpGet]
+        public async Task<ActionResult<ParkingStatusResponse>> GetParkingStatus()
         {
-            _logger.LogWarning(ex, "Cannot exit vehicle");
-            return NotFound(ex.Message);
+            try
+            {
+                var result = await _parkingService.GetParkingStatusAsync();
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error getting parking status");
+                return StatusCode(500, "Internal server error");
+            }
         }
-        catch (Exception ex)
+
+        [HttpPost("exit")]
+        public async Task<ActionResult<ExitVehicleResponse>> ExitVehicle([FromBody] ExitVehicleRequest request)
         {
-            _logger.LogError(ex, "Error exiting vehicle");
-            return StatusCode(500, "Internal server error");
+            try
+            {
+                if (string.IsNullOrWhiteSpace(request.VehicleReg))
+                {
+                    return BadRequest("Vehicle registration is required");
+                }
+
+                var result = await _parkingService.ExitVehicleAsync(request);
+                return Ok(result);
+            }
+            catch (InvalidOperationException ex)
+            {
+                _logger.LogWarning(ex, "Cannot exit vehicle");
+                return NotFound(ex.Message);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error exiting vehicle");
+                return StatusCode(500, "Internal server error");
+            }
         }
     }
 }
