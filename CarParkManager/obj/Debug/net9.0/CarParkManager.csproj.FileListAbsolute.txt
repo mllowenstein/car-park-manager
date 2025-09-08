@@ -527,6 +527,7 @@
 /home/m/develop/assessments/TDS/CarParkManager/CarParkManager/obj/Debug/net9.0/CarParkManager.csproj.CoreCompileInputs.cache
 /home/m/develop/assessments/TDS/CarParkManager/CarParkManager/obj/Debug/net9.0/CarParkManager.MvcApplicationPartsAssemblyInfo.cs
 /home/m/develop/assessments/TDS/CarParkManager/CarParkManager/obj/Debug/net9.0/CarParkManager.MvcApplicationPartsAssemblyInfo.cache
+/home/m/develop/assessments/TDS/CarParkManager/CarParkManager/obj/Debug/net9.0/CarParkManager.sourcelink.json
 /home/m/develop/assessments/TDS/CarParkManager/CarParkManager/obj/Debug/net9.0/rjimswa.dswa.cache.json
 /home/m/develop/assessments/TDS/CarParkManager/CarParkManager/obj/Debug/net9.0/rjsmrazor.dswa.cache.json
 /home/m/develop/assessments/TDS/CarParkManager/CarParkManager/obj/Debug/net9.0/rjsmcshtml.dswa.cache.json

@@ -16,7 +16,6 @@ builder.Services.AddDbContext<ParkingContext>(options =>
 
 // add application services
 builder.Services.AddScoped<IParkingService, ParkingService>();
-
 var app = builder.Build();
 
 // configure http request pipeline
